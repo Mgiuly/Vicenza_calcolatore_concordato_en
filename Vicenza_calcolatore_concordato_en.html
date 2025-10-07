@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="en-US">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fair Rent Calculator - Province of Vicenza</title>
+    <style>
+        body {
+            font-family: sans-serif;
+            line-height: 1.6;
+            margin: 20px;
+            background-color: #f4f4f4;
+            color: #333;
+        }
+        .container {
+            max-width: 800px;
+            margin: auto;
+            background: #fff;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1, h2 {
+            color: #333;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 18px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 15px;
+        }
+        .form-group:last-child {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        select, input[type="number"], input[type="text"] {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+            box-sizing: border-box; /* Important */
+        }
+         input[type="checkbox"], input[type="radio"] {
+            margin-right: 5px;
+         }
+        .checkbox-group label, .radio-group label {
+            font-weight: normal;
+            display: inline-block;
+            margin-right: 15px;
+        }
+        button {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background-color: #0056b3; /* Darker Blue */
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 16px;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            margin-top: 20px;
+        }
+        button:hover {
+            background-color: #004494; /* Even Darker Blue */
+        }
+        #risultati {
+            margin-top: 25px;
+            padding: 20px;
+            background-color: #e9f5ff; /* Light Blue */
+            border: 1px solid #b3d7ff; /* Medium Blue */
+            border-radius: 5px;
+        }
+        #risultati h2 {
+            margin-top: 0;
+            color: #0056b3;
+            text-align: left;
+            border-bottom: 1px solid #b3d7ff;
+            padding-bottom: 10px;
+        }
+         #risultati p {
+            margin: 8px 0;
+            font-size: 15px;
+         }
+         #risultati strong {
+             color: #333;
+         }
+        .warning {
+            color: #a00;
+            font-weight: bold;
+            background-color: #ffe0e0;
+            padding: 10px;
+            border: 1px solid #a00;
+            border-radius: 4px;
+            margin-bottom: 15px;
+        }
+        .info {
+            font-size: 0.9em;
+            color: #555;
+        }
+        .hidden {
+            display: none;
+        }
+         /* Specific styles for Thiene */
+         #thiene-details {
+             padding: 10px;
+             margin-top: 10px;
+             background-color: #f0f0f0;
+             border-radius: 4px;
+         }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Fair Rent Calculator - Province of Vicenza</h1>
+        <p class="info">Based on the Local Rent Agreement filed on 04/03/2019 (per DM 16/01/2017).</p>
+        <p class="warning">NOTICE: The minimum and maximum rent rates (€/sqm) are based on the "ALL. 1" table on page 13 of the provided Italian document. Note that this table does not explicitly differentiate by population size for most zones (except for Thiene). Verification with the signatory organizations is recommended to confirm the applicable rates.</p>
+
+        <form id="calcolo-form">
+
+            <div class="form-group">
+                <label for="comune">Municipality:</label>
+                <select id="comune" name="comune" required>
+                    <option value="">-- Select Municipality --</option>
+                    <!-- Options will be populated by JavaScript -->
+                </select>
+                <div id="thiene-details" class="hidden">
+                    <label>Location in Thiene:</label>
+                    <div class="radio-group">
+                        <label><input type="radio" name="thiene_pos" value="centro" checked> City Center</label>
+                        <label><input type="radio" name="thiene_pos" value="periferia"> Outskirts</label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                 <label for="tipo_contratto">Contract Type:</label>
+                 <select id="tipo_contratto" name="tipo_contratto">
+                     <option value="agevolato">Standard Agreed Contract (3+2, 4+2, etc.)</option>
+                     <option value="transitorio">Short-Term Contract (max 18 months)</option>
+                     <option value="studenti">Short-Term Student Contract (6 months - 3 years)</option>
+                 </select>
+             </div>
+
+             <div class="form-group">
+                <label>Usable Area (sqm):</label>
+                <input type="number" id="sup_calpestabile" placeholder="Apartment floor area (sqm)" required step="0.01" min="1">
+                <input type="number" id="sup_autorimessa" placeholder="Exclusive garage area (sqm, optional)" step="0.01" min="0">
+                <input type="number" id="sup_posto_auto_comune" placeholder="Common parking space area (sqm, optional)" step="0.01" min="0">
+                <input type="number" id="sup_balconi" placeholder="Balconies, terraces, cellar area (sqm, optional)" step="0.01" min="0">
+                <input type="number" id="sup_scoperta" placeholder="Exclusive outdoor area (sqm, optional)" step="0.01" min="0">
+                <input type="number" id="sup_verde_cond" placeholder="Share of common green area (sqm, optional)" step="0.01" min="0">
+                 <p class="info">Enter the main floor area and any applicable ancillary areas. The calculation will apply the correct percentages.</p>
+            </div>
+
+            <div class="form-group">
+                <label>Building Type (Attachment 2):</label>
+                <div class="radio-group">
+                    <label><input type="radio" name="tipologia" value="casa" checked> Single-family, duplex, or row house (3 pts)</label>
+                    <label><input type="radio" name="tipologia" value="<=14"> Building with up to 14 units (2 pts)</label>
+                    <label><input type="radio" name="tipologia" value=">14"> Building with more than 14 units (1 pt)</label>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Year of Construction / Major Renovation (Attachment 2):</label>
+                 <div class="radio-group">
+                    <label><input type="radio" name="anno_costruzione" value="0-15" checked> 0-15 years (2 pts)</label>
+                    <label><input type="radio" name="anno_costruzione" value="16-35"> 16-35 years (1 pt)</label>
+                    <label><input type="radio" name="anno_costruzione" value=">35"> Over 35 years (0 pts)</label>
+                </div>
+            </div>
+
+             <div class="form-group">
+                 <label>Amenities and Technical Features (Attachment 2 - max 12):</label>
+                 <div class="checkbox-group">
+                     <label><input type="checkbox" name="accessori" value="posto_auto_coperto"> a. Covered parking space / Garage</label><br>
+                     <label><input type="checkbox" name="accessori" value="posto_auto_scoperto"> b. Exclusive uncovered parking space</label><br>
+                     <label><input type="checkbox" name="accessori" value="doppi_servizi"> c. Two or more bathrooms</label><br>
+                     <label><input type="checkbox" name="accessori" value="soffitta_cantina"> d. Attic or cellar/storage</label><br>
+                     <label><input type="checkbox" name="accessori" value="condizionamento"> e. Cooling or air conditioning system</label><br>
+                     <label><input type="checkbox" name="accessori" value="ascensore"> f. Elevator</label><br>
+                     <label><input type="checkbox" name="accessori" value="elettrodomestici_a_plus"> g. A+ class appliances (if semi/fully furnished)</label><br>
+                     <label><input type="checkbox" name="accessori" value="sicurezza_antintrusione"> h. Security system or reinforced door</label><br>
+                     <label><input type="checkbox" name="accessori" value="cancello_elettrico"> i. Electric gate or garage door</label><br>
+                     <label><input type="checkbox" name="accessori" value="videocitofono"> j. Video intercom / Internet wiring predisposition</label><br>
+                     <label><input type="checkbox" name="accessori" value="terrazza_5mq"> k. Terrace(s) >= 5 sqm total</label><br>
+                     <label><input type="checkbox" name="accessori" value="doppi_vetri"> l. Double-pane windows</label><br>
+                 </div>
+                  <p class="info">Select the available features. The score ranges from 0 (0 amenities) to 5 (10+ amenities).</p>
+             </div>
+
+             <div id="agevolato-options" class="form-group">
+                 <label>Standard Agreed Contract Options:</label>
+                  <label for="durata_contratto">Additional Contract Duration (beyond the base 3 years):</label>
+                  <select id="durata_contratto" name="durata_contratto">
+                     <option value="0">None / 3 years (0%)</option>
+                     <option value="1">4 years (+2%)</option>
+                     <option value="2">5 years (+3%)</option>
+                     <option value="3">6+ years (+4%)</option>
+                 </select>
+             </div>
+
+            <div class="form-group">
+                 <label for="arredo">Furnishing Level:</label>
+                 <select id="arredo" name="arredo">
+                     <option value="non_arredato">Unfurnished (0%)</option>
+                     <option value="semi_arredato">Partially Furnished (+5%)</option>
+                     <option value="completo_recente">Fully Furnished - New/Recent (0-5 years) (+15%)</option>
+                     <option value="completo_medio">Fully Furnished (6-10 years) (+10%)</option>
+                     <option value="completo_vecchio">Fully Furnished (>11 years) (+5%)</option>
+                 </select>
+                 <p class="info">For Student Contracts: requires specific minimum furnishings (see Agreement, Title C, p.8). The increase applies if furnished.</p>
+             </div>
+
+             <div class="form-group">
+                <label>Is the property a luxury category? (A/1, A/8, A/9)</label>
+                <div class="radio-group">
+                     <label><input type="radio" name="cat_lusso" value="no" checked> No (0%)</label>
+                     <label><input type="radio" name="cat_lusso" value="yes"> Yes (+2%)</label>
+                 </div>
+             </div>
+
+
+            <button type="button" onclick="calcolaCanone()">Calculate Rent</button>
+        </form>
+
+        <div id="risultati" style="display: none;">
+            <h2>Calculation Results</h2>
+            <p><strong>Selected Municipality:</strong> <span id="res-comune"></span></p>
+            <p><strong>Territorial Zone:</strong> <span id="res-zona"></span> (<span id="res-pop"></span>)</p>
+            <p><strong>Calculated Usable Area (sqm):</strong> <span id="res-sup-utile"></span></p>
+            <p><strong>Area Coefficient (based on floor area):</strong> <span id="res-coeff-area"></span></p>
+            <hr>
+            <p><strong>Building Type Score:</strong> <span id="res-punti-tipo"></span></p>
+            <p><strong>Construction Year Score:</strong> <span id="res-punti-anno"></span></p>
+            <p><strong>Number of Amenities Selected:</strong> <span id="res-num-accessori"></span></p>
+            <p><strong>Amenities Score:</strong> <span id="res-punti-accessori"></span></p>
+            <p><strong>TOTAL SCORE:</strong> <span id="res-punti-totali"></span></p>
+            <p><strong>Category (Attachment 2):</strong> <span id="res-categoria"></span></p>
+            <hr>
+             <p><strong>Base Rate (€/sqm) from Agreement (Table "ALL. 1"):</strong> Min: <span id="res-fascia-min"></span> €/sqm - Max: <span id="res-fascia-max"></span> €/sqm</p>
+            <p><strong>Estimated Base Monthly Rent:</strong> Min: <span id="res-canone-base-min"></span> € - Max: <span id="res-canone-base-max"></span> €</p>
+            <hr>
+            <p><strong>Short-Term Contract Adjustment (>10k pop.):</strong> <span id="res-adeg-trans"></span>%</p>
+            <p><strong>Standard Contract Duration Adjustment:</strong> <span id="res-adeg-durata"></span>%</p>
+            <p><strong>Furnishing Adjustment:</strong> <span id="res-adeg-arredo"></span>%</p>
+            <p><strong>Luxury Category Adjustment (A/1, A/8, A/9):</strong> <span id="res-adeg-lusso"></span>%</p>
+            <p><strong>Total Adjustment Multiplier:</strong> <span id="res-adeg-totale"></span></p>
+            <hr>
+            <p><strong>ESTIMATED FINAL AGREED MONTHLY RENT:</strong></p>
+            <p style="font-size: 1.2em; font-weight: bold; color: green;">
+                Min: <span id="res-canone-finale-min"></span> € - Max: <span id="res-canone-finale-max"></span> €
+            </p>
+            <p class="info">The actual rent should be agreed upon by the parties within this final range.</p>
+        </div>
+
+    </div>
+
+    <script>
+        // --- DATA ---
+        const comuniData = [
+            // ZONA AZZURRA (<10k)
+            { comune: "Agugliaro", zona: "AZZURRA", popCat: "<10k" }, { comune: "Albettone", zona: "AZZURRA", popCat: "<10k" }, { comune: "Asigliano Veneto", zona: "AZZURRA", popCat: "<10k" }, { comune: "Barbarano Mossano", zona: "AZZURRA", popCat: "<10k" }, { comune: "Campiglia dei Berici", zona: "AZZURRA", popCat: "<10k" }, { comune: "Cartigliano", zona: "AZZURRA", popCat: "<10k" }, { comune: "Castegnero", zona: "AZZURRA", popCat: "<10k" }, { comune: "Longare", zona: "AZZURRA", popCat: "<10k" }, { comune: "Montegalda", zona: "AZZURRA", popCat: "<10k" }, { comune: "Montegaldella", zona: "AZZURRA", popCat: "<10k" }, { comune: "Nanto", zona: "AZZURRA", popCat: "<10k" }, { comune: "Noventa Vicentina", zona: "AZZURRA", popCat: "<10k" }, { comune: "Orgiano", zona: "AZZURRA", popCat: "<10k" }, { comune: "Pojana Maggiore", zona: "AZZURRA", popCat: "<10k" }, { comune: "Sossano", zona: "AZZURRA", popCat: "<10k" }, { comune: "Val Liona", zona: "AZZURRA", popCat: "<10k" }, { comune: "Villaga", zona: "AZZURRA", popCat: "<10k" }, { comune: "Zovencedo", zona: "AZZURRA", popCat: "<10k" },
+            // ZONA GIALLA (<10k)
+            { comune: "Bolzano Vicentino", zona: "GIALLA", popCat: "<10k" }, { comune: "Breganze", zona: "GIALLA", popCat: "<10k" }, { comune: "Bressanvido", zona: "GIALLA", popCat: "<10k" }, { comune: "Colceresa", zona: "GIALLA", popCat: "<10k" }, { comune: "Grisignano di Zocco", zona: "GIALLA", popCat: "<10k" }, { comune: "Grumolo delle Abbadesse", zona: "GIALLA", popCat: "<10k" }, { comune: "Marano Vicentino", zona: "GIALLA", popCat: "<10k" }, { comune: "Montecchio Precalcino", zona: "GIALLA", popCat: "<10k" }, { comune: "Monticello Conte Otto", zona: "GIALLA", popCat: "<10k" }, { comune: "Mussolente", zona: "GIALLA", popCat: "<10k" }, { comune: "Nove", zona: "GIALLA", popCat: "<10k" }, { comune: "Pianezze", zona: "GIALLA", popCat: "<10k" }, { comune: "Pozzoleone", zona: "GIALLA", popCat: "<10k" }, { comune: "Quinto Vicentino", zona: "GIALLA", popCat: "<10k" }, { comune: "Rossano Veneto", zona: "GIALLA", popCat: "<10k" }, { comune: "Sandrigo", zona: "GIALLA", popCat: "<10k" }, { comune: "Santorso", zona: "GIALLA", popCat: "<10k" }, { comune: "San Vito di Leguzzano", zona: "GIALLA", popCat: "<10k" }, { comune: "Sarcedo", zona: "GIALLA", popCat: "<10k" }, { comune: "Schiavon", zona: "GIALLA", popCat: "<10k" }, { comune: "Villaverla", zona: "GIALLA", popCat: "<10k" }, { comune: "Zanè", zona: "GIALLA", popCat: "<10k" },
+             // ZONA GIALLA (>10k)
+            { comune: "Caldogno", zona: "GIALLA", popCat: ">10k" }, { comune: "Camisano Vicentino", zona: "GIALLA", popCat: ">10k" }, { comune: "Cassola", zona: "GIALLA", popCat: ">10k" }, { comune: "Dueville", zona: "GIALLA", popCat: ">10k" }, { comune: "Isola Vicentina", zona: "GIALLA", popCat: ">10k" }, { comune: "Malo", zona: "GIALLA", popCat: ">10k" }, { comune: "Marostica", zona: "GIALLA", popCat: ">10k" }, { comune: "Romano d'Ezzelino", zona: "GIALLA", popCat: ">10k" }, { comune: "Rosà", zona: "GIALLA", popCat: ">10k" }, { comune: "Tezze sul Brenta", zona: "GIALLA", popCat: ">10k" }, { comune: "Thiene", zona: "GIALLA", popCat: ">10k" }, { comune: "Torri di Quartesolo", zona: "GIALLA", popCat: ">10k" },
+            // ZONA ARANCIONE (<10k)
+            { comune: "Alonte", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Altissimo", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Arcugnano", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Brendola", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Brogliano", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Castelgomberto", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Costabissara", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Crespadoro", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Gambellara", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Gambugliano", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Montebello Vicentino", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Monte di Malo", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Monteviale", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Montorso Vicentino", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Nogarole Vicentino", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Recoaro Terme", zona: "ARANCIONE", popCat: "<10k" }, { comune: "San Pietro Mussolino", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Sarego", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Sovizzo", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Trissino", zona: "ARANCIONE", popCat: "<10k" }, { comune: "Zermeghedo", zona: "ARANCIONE", popCat: "<10k" },
+            // ZONA ARANCIONE (>10k)
+            { comune: "Altavilla Vicentina", zona: "ARANCIONE", popCat: ">10k" }, { comune: "Arzignano", zona: "ARANCIONE", popCat: ">10k" }, { comune: "Chiampo", zona: "ARANCIONE", popCat: ">10k" }, { comune: "Cornedo Vicentino", zona: "ARANCIONE", popCat: ">10k" }, { comune: "Creazzo", zona: "ARANCIONE", popCat: ">10k" }, { comune: "Lonigo", zona: "ARANCIONE", popCat: ">10k" }, { comune: "Montecchio Maggiore", zona: "ARANCIONE", popCat: ">10k" },
+            // ZONA VERDE (<10k)
+            { comune: "Arsiero", zona: "VERDE", popCat: "<10k" }, { comune: "Caltrano", zona: "VERDE", popCat: "<10k" }, { comune: "Calvene", zona: "VERDE", popCat: "<10k" }, { comune: "Carrè", zona: "VERDE", popCat: "<10k" }, { comune: "Chiuppano", zona: "VERDE", popCat: "<10k" }, { comune: "Cogollo del Cengio", zona: "VERDE", popCat: "<10k" }, { comune: "Fara Vicentino", zona: "VERDE", popCat: "<10k" }, { comune: "Laghi", zona: "VERDE", popCat: "<10k" }, { comune: "Lastebasse", zona: "VERDE", popCat: "<10k" }, { comune: "Lugo di Vicenza", zona: "VERDE", popCat: "<10k" }, { comune: "Lusiana Conco", zona: "VERDE", popCat: "<10k" }, { comune: "Pedemonte", zona: "VERDE", popCat: "<10k" }, { comune: "Piovene Rocchette", zona: "VERDE", popCat: "<10k" }, { comune: "Posina", zona: "VERDE", popCat: "<10k" }, { comune: "Pove del Grappa", zona: "VERDE", popCat: "<10k" }, { comune: "Salcedo", zona: "VERDE", popCat: "<10k" }, { comune: "Solagna", zona: "VERDE", popCat: "<10k" }, { comune: "Tonezza del Cimone", zona: "VERDE", popCat: "<10k" }, { comune: "Torrebelvicino", zona: "VERDE", popCat: "<10k" }, { comune: "Valbrenta", zona: "VERDE", popCat: "<10k" }, { comune: "Valdastico", zona: "VERDE", popCat: "<10k" }, { comune: "Valli del Pasubio", zona: "VERDE", popCat: "<10k" }, { comune: "Velo d'Astico", zona: "VERDE", popCat: "<10k" }, { comune: "Zugliano", zona: "VERDE", popCat: "<10k" },
+             // ZONA BIANCA (<10k)
+            { comune: "Asiago", zona: "BIANCA", popCat: "<10k" }, { comune: "Enego", zona: "BIANCA", popCat: "<10k" }, { comune: "Foza", zona: "BIANCA", popCat: "<10k" }, { comune: "Gallio", zona: "BIANCA", popCat: "<10k" }, { comune: "Roana", zona: "BIANCA", popCat: "<10k" }, { comune: "Rotzo", zona: "BIANCA", popCat: "<10k" },
+            // VICENZA - Assumed GIALLA >10k
+            { comune: "Vicenza", zona: "GIALLA", popCat: ">10k" },
+        ];
+
+        // RENT BANDS (€/sqm/month) - Based *EXPLICITLY* on Page 13 Table ("ALL. 1")
+        const rentBands = {
+             AZZURRA: {
+                "<10k": { inferiore: { min: 2.5, max: 4.0 }, medio: { min: 3.0, max: 5.0 }, superiore: { min: 3.5, max: 5.5 } }
+            },
+            GIALLA: {
+                "<10k": { inferiore: { min: 2.5, max: 4.5 }, medio: { min: 3.5, max: 5.5 }, superiore: { min: 4.5, max: 7.0 } },
+                ">10k": { inferiore: { min: 2.5, max: 4.5 }, medio: { min: 3.5, max: 5.5 }, superiore: { min: 4.5, max: 7.0 } },
+                 "THIENE_CENTRO": { inferiore: {min: 3.5, max: 5.5}, medio: {min: 4.5, max: 7.0}, superiore: {min: 5.0, max: 8.0}},
+                 "THIENE_PERIF": { inferiore: {min: 2.5, max: 4.5}, medio: {min: 3.5, max: 5.5}, superiore: {min: 4.5, max: 7.0}}
+            },
+             ARANCIONE: {
+                "<10k": { inferiore: { min: 3.0, max: 5.5 }, medio: { min: 3.5, max: 7.0 }, superiore: { min: 4.0, max: 8.0 } },
+                ">10k": { inferiore: { min: 3.0, max: 5.5 }, medio: { min: 3.5, max: 7.0 }, superiore: { min: 4.0, max: 8.0 } }
+            },
+            VERDE: {
+                 "<10k": { inferiore: { min: 2.5, max: 4.0 }, medio: { min: 3.0, max: 5.0 }, superiore: { min: 3.5, max: 6.0 } }
+            },
+             BIANCA: {
+                 "<10k": { inferiore: { min: 3.5, max: 5.5 }, medio: { min: 4.5, max: 7.0 }, superiore: { min: 5.0, max: 8.0 } }
+            }
+        };
+
+        // --- SETUP ---
+        window.onload = () => {
+            const selectComune = document.getElementById('comune');
+            comuniData.sort((a, b) => a.comune.localeCompare(b.comune));
+            comuniData.forEach(item => {
+                const option = document.createElement('option');
+                option.value = item.comune;
+                option.textContent = item.comune;
+                selectComune.appendChild(option);
+            });
+
+             selectComune.addEventListener('change', handleComuneChange);
+             handleComuneChange();
+
+              document.getElementById('tipo_contratto').addEventListener('change', handleContractTypeChange);
+              handleContractTypeChange();
+        };
+
+        // --- FUNCTIONS ---
+        function handleComuneChange() {
+             const selectedComune = document.getElementById('comune').value;
+             const thieneDetails = document.getElementById('thiene-details');
+             if (selectedComune === 'Thiene') {
+                 thieneDetails.classList.remove('hidden');
+             } else {
+                 thieneDetails.classList.add('hidden');
+             }
+         }
+
+         function handleContractTypeChange() {
+             const contractType = document.getElementById('tipo_contratto').value;
+             const agevolatoOptions = document.getElementById('agevolato-options');
+
+             if (contractType === 'agevolato') {
+                 agevolatoOptions.classList.remove('hidden');
+             } else {
+                 agevolatoOptions.classList.add('hidden');
+             }
+         }
+
+        function calcolaSuperficieUtile() {
+            let sup = parseFloat(document.getElementById('sup_calpestabile').value) || 0;
+            const garage = parseFloat(document.getElementById('sup_autorimessa').value) || 0;
+            const p_auto_com = parseFloat(document.getElementById('sup_posto_auto_comune').value) || 0;
+            const balconi = parseFloat(document.getElementById('sup_balconi').value) || 0;
+            const scoperta = parseFloat(document.getElementById('sup_scoperta').value) || 0;
+            const verde_cond = parseFloat(document.getElementById('sup_verde_cond').value) || 0;
+
+            let totale = sup;
+            if (garage > 0) totale += garage * 0.50;
+            if (p_auto_com > 0) totale += p_auto_com * 0.20;
+            if (balconi > 0) totale += balconi * 0.25;
+            if (scoperta > 0) {
+                 const maxScoperta = sup;
+                 totale += Math.min(scoperta, maxScoperta) * 0.15;
+            }
+            if (verde_cond > 0) totale += verde_cond * 0.10;
+
+            return totale;
+        }
+
+        function getAreaCoefficient(sup_calpestabile) {
+            if (sup_calpestabile < 46) return 1.20;
+            if (sup_calpestabile < 70) return 1.10;
+            return 1.00;
+        }
+
+        function calcolaPunteggio() {
+            let punti = 0;
+            let dettagli = { tipo: 0, anno: 0, accessori: 0, numAccessori: 0 };
+
+            const tipologia = document.querySelector('input[name="tipologia"]:checked').value;
+            if (tipologia === 'casa') dettagli.tipo = 3;
+            else if (tipologia === '<=14') dettagli.tipo = 2;
+            else if (tipologia === '>14') dettagli.tipo = 1;
+            punti += dettagli.tipo;
+
+            const anno = document.querySelector('input[name="anno_costruzione"]:checked').value;
+            if (anno === '0-15') dettagli.anno = 2;
+            else if (anno === '16-35') dettagli.anno = 1;
+            else dettagli.anno = 0;
+             punti += dettagli.anno;
+
+             const accessoriSelezionati = document.querySelectorAll('input[name="accessori"]:checked');
+             dettagli.numAccessori = accessoriSelezionati.length;
+             const n = dettagli.numAccessori;
+             if (n >= 10) dettagli.accessori = 5;
+             else if (n >= 7) dettagli.accessori = 4;
+             else if (n >= 4) dettagli.accessori = 3;
+             else if (n >= 2) dettagli.accessori = 2;
+             else if (n == 1) dettagli.accessori = 1;
+             else dettagli.accessori = 0;
+             punti += dettagli.accessori;
+
+            return { totale: punti, dettagli: dettagli };
+        }
+
+        function getCategoria(punti) {
+            if (punti >= 6) return 'superiore';
+            if (punti >= 3) return 'medio';
+            return 'inferiore';
+        }
+
+        function calcolaCanone() {
+            try {
+                const comuneNome = document.getElementById('comune').value;
+                if (!comuneNome) {
+                    alert("Please select a municipality.");
+                    return;
+                }
+                const sup_calpestabile = parseFloat(document.getElementById('sup_calpestabile').value) || 0;
+                 if (sup_calpestabile <= 0) {
+                     alert("Please enter a valid floor area.");
+                     return;
+                 }
+
+                 const tipo_contratto = document.getElementById('tipo_contratto').value;
+                 const comuneInfo = comuniData.find(c => c.comune === comuneNome);
+                 if (!comuneInfo) {
+                     alert("Municipality data not found.");
+                     return;
+                 }
+                 const zona = comuneInfo.zona;
+                 let popCat = comuneInfo.popCat;
+
+                 let isThiene = comuneNome === 'Thiene';
+                 let thienePos = '';
+                 if (isThiene) {
+                     thienePos = document.querySelector('input[name="thiene_pos"]:checked').value;
+                     popCat = `THIENE_${thienePos.toUpperCase()}`;
+                 }
+
+                 const superficieUtile = calcolaSuperficieUtile();
+                 const coeffArea = getAreaCoefficient(sup_calpestabile);
+
+                 const punteggioInfo = calcolaPunteggio();
+                 const puntiTotali = punteggioInfo.totale;
+                 const categoria = getCategoria(puntiTotali);
+
+                 let fascia;
+                 try {
+                     fascia = rentBands[zona]?.[popCat]?.[categoria];
+                      if (!fascia) {
+                           if (popCat.startsWith('THIENE_') || comuneInfo.popCat === '>10k') {
+                               fascia = rentBands[zona]?.['>10k']?.[categoria];
+                           }
+                          if (!fascia) fascia = rentBands[zona]?.['<10k']?.[categoria];
+                          if (!fascia) throw new Error(`Rent band not found for ${zona}/${popCat}/${categoria}. Check data or placeholders.`);
+                          console.warn(`Using fallback rent band for ${zona}/${popCat}/${categoria}`);
+                      }
+                 } catch (e) {
+                     console.error(e);
+                     alert(`Error finding the rent band: ${e.message}`);
+                     return;
+                 }
+
+                 const fasciaMinMq = fascia.min;
+                 const fasciaMaxMq = fascia.max;
+                 const baseMinMensile = fasciaMinMq * coeffArea * superficieUtile;
+                 const baseMaxMensile = fasciaMaxMq * coeffArea * superficieUtile;
+
+                 let adjustmentFactor = 1.0;
+                 let adegTrans = 0, adegDurata = 0, adegArredo = 0, adegLusso = 0;
+
+                 if (tipo_contratto === 'transitorio' && comuneInfo.popCat === '>10k') {
+                     adegTrans = 15;
+                     adjustmentFactor *= 1.15;
+                 }
+
+                 if (tipo_contratto === 'agevolato') {
+                     const durataValue = parseInt(document.getElementById('durata_contratto').value);
+                     if (durataValue === 1) adegDurata = 2;
+                     else if (durataValue === 2) adegDurata = 3;
+                     else if (durataValue === 3) adegDurata = 4;
+                     adjustmentFactor *= (1 + adegDurata / 100);
+                 }
+
+                 const arredoValue = document.getElementById('arredo').value;
+                 if (arredoValue === 'semi_arredato') adegArredo = 5;
+                 else if (arredoValue === 'completo_recente') adegArredo = 15;
+                 else if (arredoValue === 'completo_medio') adegArredo = 10;
+                 else if (arredoValue === 'completo_vecchio') adegArredo = 5;
+                 adjustmentFactor *= (1 + adegArredo / 100);
+
+                 const catLussoValue = document.querySelector('input[name="cat_lusso"]:checked').value;
+                 if (catLussoValue === 'yes') {
+                     adegLusso = 2;
+                     adjustmentFactor *= 1.02;
+                 }
+
+                 const finaleMinMensile = baseMinMensile * adjustmentFactor;
+                 const finaleMaxMensile = baseMaxMensile * adjustmentFactor;
+
+                 document.getElementById('res-comune').textContent = comuneNome + (isThiene ? ` (${thienePos})` : '');
+                 document.getElementById('res-zona').textContent = zona;
+                 document.getElementById('res-pop').textContent = comuneInfo.popCat === '>10k' ? '> 10,000 population' : '< 10,000 population';
+                 document.getElementById('res-sup-utile').textContent = superficieUtile.toFixed(2);
+                 document.getElementById('res-coeff-area').textContent = coeffArea.toFixed(2);
+                 document.getElementById('res-punti-tipo').textContent = `${punteggioInfo.dettagli.tipo} pts`;
+                 document.getElementById('res-punti-anno').textContent = `${punteggioInfo.dettagli.anno} pts`;
+                 document.getElementById('res-num-accessori').textContent = punteggioInfo.dettagli.numAccessori;
+                 document.getElementById('res-punti-accessori').textContent = `${punteggioInfo.dettagli.accessori} pts`;
+                 document.getElementById('res-punti-totali').textContent = `${puntiTotali} pts`;
+                 document.getElementById('res-categoria').textContent = categoria.toUpperCase();
+                 document.getElementById('res-fascia-min').textContent = fasciaMinMq.toFixed(2);
+                 document.getElementById('res-fascia-max').textContent = fasciaMaxMq.toFixed(2);
+                 document.getElementById('res-canone-base-min').textContent = baseMinMensile.toFixed(2);
+                 document.getElementById('res-canone-base-max').textContent = baseMaxMensile.toFixed(2);
+                 document.getElementById('res-adeg-trans').textContent = adegTrans.toFixed(0);
+                 document.getElementById('res-adeg-durata').textContent = adegDurata.toFixed(0);
+                 document.getElementById('res-adeg-arredo').textContent = adegArredo.toFixed(0);
+                 document.getElementById('res-adeg-lusso').textContent = adegLusso.toFixed(0);
+                 document.getElementById('res-adeg-totale').textContent = adjustmentFactor.toFixed(3);
+                 document.getElementById('res-canone-finale-min').textContent = finaleMinMensile.toFixed(2);
+                 document.getElementById('res-canone-finale-max').textContent = finaleMaxMensile.toFixed(2);
+                 document.getElementById('risultati').style.display = 'block';
+
+            } catch (error) {
+                 console.error("Calculation error:", error);
+                 alert("An error occurred during calculation: " + error.message);
+                 document.getElementById('risultati').style.display = 'none';
+            }
+        }
+    </script>
+
+</body>
+</html>
