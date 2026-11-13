@@ -3,264 +3,324 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script>try{if(window.self!==window.top)document.documentElement.classList.add("embedded")}catch(e){document.documentElement.classList.add("embedded")}</script>
     <title>Fair Rent Calculator - Province of Vicenza</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@600;700&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
     <style>
-        body {
-            font-family: sans-serif;
-            line-height: 1.6;
-            margin: 20px;
-            background-color: #f4f4f4;
-            color: #333;
+        :root {
+            /* Palette lifted from giuliatobattistin.it */
+            --bg: #2C3E50;
+            --deep: #0D1F31;
+            --line: rgba(255, 255, 255, 0.16);
+            --line-strong: rgba(255, 255, 255, 0.34);
+            --text: rgba(255, 255, 255, 0.88);
+            --muted: rgba(255, 255, 255, 0.72);
+            --white: #FFFFFF;
+            --teal: #0F766E;
+            --teal-hover: #115E59;
+            --mint: #32D296;
+            --red: #E74C3C;
+            --red-text: #FF9B8F;
+
+            --sheet: #FFFFFF;
+            --sheet-text: #2C3E50;
+            --sheet-muted: #56677A;
+            --sheet-line: #DCE1E6;
+            --sheet-soft: #F4F6F8;
+
+            --font-display: 'Montserrat', 'Helvetica Neue', Arial, sans-serif;
+            --font-body: 'Open Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+            --space-1: 8px; --space-2: 16px; --space-3: 24px; --space-4: 32px; --space-5: 48px;
+            --radius-panel: 16px; --radius-field: 10px; --radius-pill: 9999px;
+            --shadow-panel: 0 18px 40px -18px rgba(0, 0, 0, 0.55);
+            --shadow-focus: 0 0 0 3px rgba(50, 210, 150, 0.35);
+            --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
         }
-        .container {
-            max-width: 800px;
-            margin: auto;
-            background: #fff;
-            padding: 25px;
-            border-radius: 8px;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+
+        *, *::before, *::after { box-sizing: border-box; }
+        html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; color-scheme: dark; scrollbar-color: var(--line-strong) var(--bg); }
+        body { font-family: var(--font-body); font-size: 15px; line-height: 1.6; margin: 0; padding: var(--space-5) var(--space-2) 96px; background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+        ::selection { background: var(--mint); color: var(--deep); }
+        :focus-visible { outline: 2px solid var(--mint); outline-offset: 3px; }
+        .hidden { display: none !important; }
+
+        .container { max-width: 960px; margin: 0 auto; }
+        html.embedded body { padding-top: var(--space-2); padding-bottom: var(--space-4); }
+        html.embedded .page-head .brand, html.embedded .page-head h1 { display: none; }
+        html.embedded .page-head { margin-bottom: var(--space-3); }
+
+        .page-head { text-align: center; margin-bottom: var(--space-4); }
+        .page-head .brand { font-family: var(--font-display); font-size: 14px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 600; color: var(--muted); margin: 0 0 var(--space-2); }
+        .page-head h1 { font-family: var(--font-display); font-size: clamp(26px, 5vw, 36px); font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; color: var(--white); margin: 0; text-wrap: balance; }
+        .page-head .subtitle { margin: var(--space-2) auto 0; max-width: 60ch; color: var(--muted); }
+
+        .note { margin: 0 0 var(--space-4); padding: var(--space-2) var(--space-3); background: rgba(250, 145, 90, 0.1); border: 1px solid rgba(250, 145, 90, 0.4); border-radius: var(--radius-field); font-size: 13.5px; line-height: 1.6; color: var(--text); }
+        .note strong { color: var(--white); }
+
+        /* Form sheet */
+        #calcolo-form { background: var(--deep); border: 1px solid var(--line); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel); padding: var(--space-5); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); column-gap: var(--space-5); row-gap: var(--space-5); align-items: start; }
+        .form-section { border: 0; margin: 0; padding: 0; min-width: 0; }
+        .form-section.wide { grid-column: 1 / -1; }
+        .form-section legend { float: left; width: 100%; padding: 0 0 var(--space-2); margin: 0 0 var(--space-3); border-bottom: 1px solid var(--line); font-family: var(--font-display); font-size: 17px; font-weight: 700; letter-spacing: 0.01em; line-height: 1.3; color: var(--white); }
+        .form-section legend + * { clear: both; }
+        .field + .field { margin-top: var(--space-2); }
+        .field label:not(.choice), .choices-label { display: block; margin-bottom: 6px; font-weight: 600; color: var(--text); font-size: 13.5px; }
+        .field input[type="number"], .field select {
+            width: 100%; padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: var(--radius-field);
+            font-family: inherit; font-size: 16px; color: var(--white); background: var(--bg);
+            transition: border-color 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+            font-variant-numeric: tabular-nums;
         }
-        h1, h2 {
-            color: #333;
-            text-align: center;
-            margin-bottom: 20px;
+        .field select option { color: #1B2733; background: #fff; }
+        .field input::placeholder { color: var(--muted); opacity: 0.6; }
+        .field input[type="number"]:hover, .field select:hover { border-color: rgba(255, 255, 255, 0.55); }
+        .field input[type="number"]:focus, .field select:focus { border-color: var(--mint); outline: none; box-shadow: var(--shadow-focus); }
+        [aria-invalid="true"] { border-color: var(--red) !important; }
+        .hint { font-size: 12.5px; color: var(--muted); margin: 5px 0 0; display: block; line-height: 1.5; }
+
+        .choices { display: grid; gap: 4px; }
+        .choices.two-col { grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr)); column-gap: var(--space-3); }
+        .choices-box { margin-top: var(--space-2); padding: var(--space-2); background: rgba(255,255,255,0.05); border-radius: var(--radius-field); }
+        .choice { display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 6px 4px; font-size: 14px; color: var(--text); cursor: pointer; line-height: 1.4; }
+        .choice input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--mint); cursor: pointer; }
+
+        .form-error { grid-column: 1 / -1; margin: 0; text-align: center; color: var(--red-text); font-weight: 600; font-size: 14px; }
+        .form-error[hidden] { display: none; }
+
+        .btn { font-family: var(--font-display); color: #fff; display: inline-flex; justify-content: center; align-items: center; gap: var(--space-1); padding: 12px 24px; min-height: 48px; width: 100%; border: 1px solid transparent; border-radius: var(--radius-pill); font-size: 14px; font-weight: 600; letter-spacing: 0.04em; line-height: 1.3; text-align: center; cursor: pointer; transition: background-color 0.2s var(--ease-out), transform 0.15s var(--ease-out), border-color 0.2s var(--ease-out), color 0.2s var(--ease-out); }
+        .btn:hover { transform: translateY(-1px); }
+        .btn:active { transform: translateY(0); }
+        .btn-primary { background: var(--teal); }
+        .btn-primary:hover { background: var(--teal-hover); }
+        .btn-outline { background: transparent; color: var(--sheet-text); border-color: var(--sheet-text); }
+        .btn-outline:hover { background: var(--sheet-text); color: #fff; }
+        #btn-calc { grid-column: 1 / -1; justify-self: center; width: min(100%, 380px); padding: 16px 32px; font-size: 15px; text-transform: uppercase; }
+
+        /* Results: white sheet */
+        .results-section { display: none; margin-top: var(--space-5); background: var(--sheet); color: var(--sheet-muted); padding: var(--space-5); border-radius: var(--radius-panel); box-shadow: var(--shadow-panel); scroll-margin-top: var(--space-3); }
+        .results-section:focus { outline: none; }
+        .results-section.visible { display: block; animation: reveal 0.6s var(--ease-out); }
+        @keyframes reveal { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+        .highlight-box { margin: 0 0 var(--space-2); }
+        .highlight-box p { margin: 0; font-family: var(--font-display); font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 700; color: var(--teal); }
+        .highlight-box .range { display: block; margin-top: 6px; font-family: var(--font-display); font-size: clamp(28px, 6vw, 48px); font-weight: 700; letter-spacing: -0.03em; line-height: 1.15; color: var(--sheet-text); font-variant-numeric: tabular-nums; }
+        .sheet-note { margin: 0 0 var(--space-4); font-size: 14px; color: var(--sheet-muted); }
+        .results-section h2 { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--sheet-text); margin: 0 0 var(--space-2); padding-top: var(--space-4); border-top: 1px solid var(--sheet-line); }
+        .results-section h3 { font-family: var(--font-display); font-size: 14px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--sheet-text); margin: var(--space-3) 0 4px; }
+        .detail-list { margin: 0; }
+        .detail-list .row { display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-2); padding: 10px 0; border-bottom: 1px solid var(--sheet-line); font-size: 14.5px; }
+        .detail-list dt { color: var(--sheet-muted); }
+        .detail-list dd { margin: 0; text-align: right; font-weight: 600; color: var(--sheet-text); font-variant-numeric: tabular-nums; }
+        .detail-list .row.strong dt { color: var(--sheet-text); font-weight: 700; }
+        .detail-list .row.strong dd { color: #115E59; font-weight: 700; }
+        .result-actions { display: flex; gap: var(--space-2); margin-top: var(--space-4); padding-top: var(--space-4); border-top: 1px solid var(--sheet-line); flex-wrap: wrap; }
+        .result-actions .btn { flex: 1 1 240px; }
+        .results-section :focus-visible { outline-color: var(--teal); }
+
+
+        @media (max-width: 640px) {
+            body { padding-top: var(--space-4); }
+            #calcolo-form { padding: var(--space-3) var(--space-2); row-gap: var(--space-4); border-radius: 14px; }
+            .results-section { padding: var(--space-4) var(--space-2); border-radius: 14px; }
+            .detail-list .row { flex-wrap: wrap; }
+            .detail-list dd { text-align: left; }
         }
-        .form-group {
-            margin-bottom: 18px;
-            border-bottom: 1px solid #eee;
-            padding-bottom: 15px;
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after { animation: none !important; transition: none !important; }
+            .btn:hover { transform: none; }
         }
-        .form-group:last-child {
-            border-bottom: none;
-            padding-bottom: 0;
-        }
-        label {
-            display: block;
-            margin-bottom: 5px;
-            font-weight: bold;
-        }
-        select, input[type="number"], input[type="text"] {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ccc;
-            border-radius: 4px;
-            box-sizing: border-box; /* Important */
-        }
-         input[type="checkbox"], input[type="radio"] {
-            margin-right: 5px;
-         }
-        .checkbox-group label, .radio-group label {
-            font-weight: normal;
-            display: inline-block;
-            margin-right: 15px;
-        }
-        button {
-            display: block;
-            width: 100%;
-            padding: 12px;
-            background-color: #0056b3; /* Darker Blue */
-            color: white;
-            border: none;
-            border-radius: 4px;
-            font-size: 16px;
-            cursor: pointer;
-            transition: background-color 0.3s ease;
-            margin-top: 20px;
-        }
-        button:hover {
-            background-color: #004494; /* Even Darker Blue */
-        }
-        #risultati {
-            margin-top: 25px;
-            padding: 20px;
-            background-color: #e9f5ff; /* Light Blue */
-            border: 1px solid #b3d7ff; /* Medium Blue */
-            border-radius: 5px;
-        }
-        #risultati h2 {
-            margin-top: 0;
-            color: #0056b3;
-            text-align: left;
-            border-bottom: 1px solid #b3d7ff;
-            padding-bottom: 10px;
-        }
-         #risultati p {
-            margin: 8px 0;
-            font-size: 15px;
-         }
-         #risultati strong {
-             color: #333;
-         }
-        .warning {
-            color: #a00;
-            font-weight: bold;
-            background-color: #ffe0e0;
-            padding: 10px;
-            border: 1px solid #a00;
-            border-radius: 4px;
-            margin-bottom: 15px;
-        }
-        .info {
-            font-size: 0.9em;
-            color: #555;
-        }
-        .hidden {
-            display: none;
-        }
-         /* Specific styles for Thiene */
-         #thiene-details {
-             padding: 10px;
-             margin-top: 10px;
-             background-color: #f0f0f0;
-             border-radius: 4px;
-         }
+
     </style>
 </head>
 <body>
     <div class="container">
-        <h1>Fair Rent Calculator - Province of Vicenza</h1>
-        <p class="info">Based on the Local Rent Agreement filed on 04/03/2019 (per DM 16/01/2017).</p>
-        <p class="warning">NOTICE: The minimum and maximum rent rates (€/sqm) are based on the "ALL. 1" table on page 13 of the provided Italian document. Note that this table does not explicitly differentiate by population size for most zones (except for Thiene). Verification with the signatory organizations is recommended to confirm the applicable rates.</p>
+        <header class="page-head">
+            <p class="brand">Giuliato&amp;Battistin</p>
+            <h1>Fair Rent Calculator</h1>
+            <p class="subtitle">Province of Vicenza - based on the Local Rent Agreement filed on 3 April 2019 (per DM 16/01/2017)</p>
+        </header>
 
-        <form id="calcolo-form">
+        <p class="note"><strong>Notice:</strong> the minimum and maximum rent rates (€/sqm) are based on the "ALL. 1" table on page 13 of the provided Italian document. Note that this table does not explicitly differentiate by population size for most zones (except for Thiene). Verification with the signatory organizations is recommended to confirm the applicable rates.</p>
 
-            <div class="form-group">
-                <label for="comune">Municipality:</label>
-                <select id="comune" name="comune" required>
-                    <option value="">-- Select Municipality --</option>
-                    <!-- Options will be populated by JavaScript -->
-                </select>
-                <div id="thiene-details" class="hidden">
-                    <label>Location in Thiene:</label>
-                    <div class="radio-group">
-                        <label><input type="radio" name="thiene_pos" value="centro" checked> City Center</label>
-                        <label><input type="radio" name="thiene_pos" value="periferia"> Outskirts</label>
+        <form id="calcolo-form" novalidate onsubmit="return false">
+            <fieldset class="form-section">
+                <legend>Property &amp; Contract</legend>
+                <div class="field">
+                    <label for="comune">Municipality</label>
+                    <select id="comune" name="comune" required aria-describedby="err-calc">
+                        <option value="">-- Select Municipality --</option>
+                    </select>
+                    <div id="thiene-details" class="hidden choices-box">
+                        <span class="choices-label" id="thiene-label">Location in Thiene</span>
+                        <div class="choices" role="radiogroup" aria-labelledby="thiene-label">
+                            <label class="choice"><input type="radio" name="thiene_pos" value="centro" checked> City Center</label>
+                            <label class="choice"><input type="radio" name="thiene_pos" value="periferia"> Outskirts</label>
+                        </div>
                     </div>
                 </div>
-            </div>
-
-            <div class="form-group">
-                 <label for="tipo_contratto">Contract Type:</label>
-                 <select id="tipo_contratto" name="tipo_contratto">
-                     <option value="agevolato">Standard Agreed Contract (3+2, 4+2, etc.)</option>
-                     <option value="transitorio">Short-Term Contract (max 18 months)</option>
-                     <option value="studenti">Short-Term Student Contract (6 months - 3 years)</option>
-                 </select>
-             </div>
-
-             <div class="form-group">
-                <label>Usable Area (sqm):</label>
-                <input type="number" id="sup_calpestabile" placeholder="Apartment floor area (sqm)" required step="0.01" min="1">
-                <input type="number" id="sup_autorimessa" placeholder="Exclusive garage area (sqm, optional)" step="0.01" min="0">
-                <input type="number" id="sup_posto_auto_comune" placeholder="Common parking space area (sqm, optional)" step="0.01" min="0">
-                <input type="number" id="sup_balconi" placeholder="Balconies, terraces, cellar area (sqm, optional)" step="0.01" min="0">
-                <input type="number" id="sup_scoperta" placeholder="Exclusive outdoor area (sqm, optional)" step="0.01" min="0">
-                <input type="number" id="sup_verde_cond" placeholder="Share of common green area (sqm, optional)" step="0.01" min="0">
-                 <p class="info">Enter the main floor area and any applicable ancillary areas. The calculation will apply the correct percentages.</p>
-            </div>
-
-            <div class="form-group">
-                <label>Building Type (Attachment 2):</label>
-                <div class="radio-group">
-                    <label><input type="radio" name="tipologia" value="casa" checked> Single-family, duplex, or row house (3 pts)</label>
-                    <label><input type="radio" name="tipologia" value="<=14"> Building with up to 14 units (2 pts)</label>
-                    <label><input type="radio" name="tipologia" value=">14"> Building with more than 14 units (1 pt)</label>
+                <div class="field">
+                    <label for="tipo_contratto">Contract Type</label>
+                    <select id="tipo_contratto" name="tipo_contratto">
+                        <option value="agevolato">Standard Agreed Contract (3+2, 4+2, etc.)</option>
+                        <option value="transitorio">Short-Term Contract (max 18 months)</option>
+                        <option value="studenti">Short-Term Student Contract (6 months - 3 years)</option>
+                    </select>
                 </div>
-            </div>
+            </fieldset>
 
-            <div class="form-group">
-                <label>Year of Construction / Major Renovation (Attachment 2):</label>
-                 <div class="radio-group">
-                    <label><input type="radio" name="anno_costruzione" value="0-15" checked> 0-15 years (2 pts)</label>
-                    <label><input type="radio" name="anno_costruzione" value="16-35"> 16-35 years (1 pt)</label>
-                    <label><input type="radio" name="anno_costruzione" value=">35"> Over 35 years (0 pts)</label>
+            <fieldset class="form-section">
+                <legend>Usable Area (sqm)</legend>
+                <div class="field">
+                    <label for="sup_calpestabile">Apartment floor area</label>
+                    <input type="number" id="sup_calpestabile" placeholder="e.g., 75" required step="0.01" min="1" inputmode="decimal" aria-describedby="err-calc">
                 </div>
-            </div>
+                <div class="field">
+                    <label for="sup_autorimessa">Exclusive garage (optional)</label>
+                    <input type="number" id="sup_autorimessa" placeholder="e.g., 15" step="0.01" min="0" inputmode="decimal" aria-describedby="h-garage">
+                    <span class="hint" id="h-garage">Counted at 50%.</span>
+                </div>
+                <div class="field">
+                    <label for="sup_posto_auto_comune">Common parking space (optional)</label>
+                    <input type="number" id="sup_posto_auto_comune" placeholder="e.g., 12" step="0.01" min="0" inputmode="decimal" aria-describedby="h-pauto">
+                    <span class="hint" id="h-pauto">Counted at 20%.</span>
+                </div>
+                <div class="field">
+                    <label for="sup_balconi">Balconies, terraces, cellar (optional)</label>
+                    <input type="number" id="sup_balconi" placeholder="e.g., 10" step="0.01" min="0" inputmode="decimal" aria-describedby="h-balconi">
+                    <span class="hint" id="h-balconi">Counted at 25%.</span>
+                </div>
+                <div class="field">
+                    <label for="sup_scoperta">Exclusive outdoor area (optional)</label>
+                    <input type="number" id="sup_scoperta" placeholder="e.g., 40" step="0.01" min="0" inputmode="decimal" aria-describedby="h-scoperta">
+                    <span class="hint" id="h-scoperta">Counted at 15%, up to a maximum equal to the floor area.</span>
+                </div>
+                <div class="field">
+                    <label for="sup_verde_cond">Share of common green area (optional)</label>
+                    <input type="number" id="sup_verde_cond" placeholder="e.g., 20" step="0.01" min="0" inputmode="decimal" aria-describedby="h-verde">
+                    <span class="hint" id="h-verde">Counted at 10%. The calculation applies the correct percentages.</span>
+                </div>
+            </fieldset>
 
-             <div class="form-group">
-                 <label>Amenities and Technical Features (Attachment 2 - max 12):</label>
-                 <div class="checkbox-group">
-                     <label><input type="checkbox" name="accessori" value="posto_auto_coperto"> a. Covered parking space / Garage</label><br>
-                     <label><input type="checkbox" name="accessori" value="posto_auto_scoperto"> b. Exclusive uncovered parking space</label><br>
-                     <label><input type="checkbox" name="accessori" value="doppi_servizi"> c. Two or more bathrooms</label><br>
-                     <label><input type="checkbox" name="accessori" value="soffitta_cantina"> d. Attic or cellar/storage</label><br>
-                     <label><input type="checkbox" name="accessori" value="condizionamento"> e. Cooling or air conditioning system</label><br>
-                     <label><input type="checkbox" name="accessori" value="ascensore"> f. Elevator</label><br>
-                     <label><input type="checkbox" name="accessori" value="elettrodomestici_a_plus"> g. A+ class appliances (if semi/fully furnished)</label><br>
-                     <label><input type="checkbox" name="accessori" value="sicurezza_antintrusione"> h. Security system or reinforced door</label><br>
-                     <label><input type="checkbox" name="accessori" value="cancello_elettrico"> i. Electric gate or garage door</label><br>
-                     <label><input type="checkbox" name="accessori" value="videocitofono"> j. Video intercom / Internet wiring predisposition</label><br>
-                     <label><input type="checkbox" name="accessori" value="terrazza_5mq"> k. Terrace(s) >= 5 sqm total</label><br>
-                     <label><input type="checkbox" name="accessori" value="doppi_vetri"> l. Double-pane windows</label><br>
-                 </div>
-                  <p class="info">Select the available features. The score ranges from 0 (0 amenities) to 5 (10+ amenities).</p>
-             </div>
+            <fieldset class="form-section">
+                <legend>Building (Attachment 2)</legend>
+                <div class="field">
+                    <span class="choices-label" id="l-tipologia">Building type</span>
+                    <div class="choices" role="radiogroup" aria-labelledby="l-tipologia">
+                        <label class="choice"><input type="radio" name="tipologia" value="casa" checked> Single-family, duplex, or row house (3 pts)</label>
+                        <label class="choice"><input type="radio" name="tipologia" value="&lt;=14"> Building with up to 14 units (2 pts)</label>
+                        <label class="choice"><input type="radio" name="tipologia" value="&gt;14"> Building with more than 14 units (1 pt)</label>
+                    </div>
+                </div>
+                <div class="field">
+                    <span class="choices-label" id="l-anno">Year of construction / major renovation</span>
+                    <div class="choices" role="radiogroup" aria-labelledby="l-anno">
+                        <label class="choice"><input type="radio" name="anno_costruzione" value="0-15" checked> 0-15 years (2 pts)</label>
+                        <label class="choice"><input type="radio" name="anno_costruzione" value="16-35"> 16-35 years (1 pt)</label>
+                        <label class="choice"><input type="radio" name="anno_costruzione" value="&gt;35"> Over 35 years (0 pts)</label>
+                    </div>
+                </div>
+            </fieldset>
 
-             <div id="agevolato-options" class="form-group">
-                 <label>Standard Agreed Contract Options:</label>
-                  <label for="durata_contratto">Additional Contract Duration (beyond the base 3 years):</label>
-                  <select id="durata_contratto" name="durata_contratto">
-                     <option value="0">None / 3 years (0%)</option>
-                     <option value="1">4 years (+2%)</option>
-                     <option value="2">5 years (+3%)</option>
-                     <option value="3">6+ years (+4%)</option>
-                 </select>
-             </div>
+            <fieldset class="form-section wide">
+                <legend>Amenities and Technical Features (Attachment 2 - max 12)</legend>
+                <div class="choices two-col">
+                        <label class="choice"><input type="checkbox" name="accessori" value="posto_auto_coperto"> a. Covered parking space / Garage</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="posto_auto_scoperto"> b. Exclusive uncovered parking space</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="doppi_servizi"> c. Two or more bathrooms</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="soffitta_cantina"> d. Attic or cellar/storage</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="condizionamento"> e. Cooling or air conditioning system</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="ascensore"> f. Elevator</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="elettrodomestici_a_plus"> g. A+ class appliances (if semi/fully furnished)</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="sicurezza_antintrusione"> h. Security system or reinforced door</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="cancello_elettrico"> i. Electric gate or garage door</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="videocitofono"> j. Video intercom / Internet wiring predisposition</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="terrazza_5mq"> k. Terrace(s) &gt;= 5 sqm total</label>
+                        <label class="choice"><input type="checkbox" name="accessori" value="doppi_vetri"> l. Double-pane windows</label>
+                </div>
+                <span class="hint">Select the available features. The score ranges from 0 (0 amenities) to 5 (10+ amenities).</span>
+            </fieldset>
 
-            <div class="form-group">
-                 <label for="arredo">Furnishing Level:</label>
-                 <select id="arredo" name="arredo">
-                     <option value="non_arredato">Unfurnished (0%)</option>
-                     <option value="semi_arredato">Partially Furnished (+5%)</option>
-                     <option value="completo_recente">Fully Furnished - New/Recent (0-5 years) (+15%)</option>
-                     <option value="completo_medio">Fully Furnished (6-10 years) (+10%)</option>
-                     <option value="completo_vecchio">Fully Furnished (>11 years) (+5%)</option>
-                 </select>
-                 <p class="info">For Student Contracts: requires specific minimum furnishings (see Agreement, Title C, p.8). The increase applies if furnished.</p>
-             </div>
+            <fieldset class="form-section">
+                <legend>Additional Options</legend>
+                <div id="agevolato-options" class="field">
+                    <label for="durata_contratto">Additional contract duration (beyond the base 3 years)</label>
+                    <select id="durata_contratto" name="durata_contratto">
+                        <option value="0">None / 3 years (0%)</option>
+                        <option value="1">4 years (+2%)</option>
+                        <option value="2">5 years (+3%)</option>
+                        <option value="3">6+ years (+4%)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="arredo">Furnishing level</label>
+                    <select id="arredo" name="arredo" aria-describedby="h-arredo">
+                        <option value="non_arredato">Unfurnished (0%)</option>
+                        <option value="semi_arredato">Partially Furnished (+5%)</option>
+                        <option value="completo_recente">Fully Furnished - New/Recent (0-5 years) (+15%)</option>
+                        <option value="completo_medio">Fully Furnished (6-10 years) (+10%)</option>
+                        <option value="completo_vecchio">Fully Furnished (&gt;11 years) (+5%)</option>
+                    </select>
+                    <span class="hint" id="h-arredo">For Student Contracts: requires specific minimum furnishings (see Agreement, Title C, p.8). The increase applies if furnished.</span>
+                </div>
+                <div class="field">
+                    <span class="choices-label" id="l-lusso">Is the property a luxury category? (A/1, A/8, A/9)</span>
+                    <div class="choices" role="radiogroup" aria-labelledby="l-lusso">
+                        <label class="choice"><input type="radio" name="cat_lusso" value="no" checked> No (0%)</label>
+                        <label class="choice"><input type="radio" name="cat_lusso" value="yes"> Yes (+2%)</label>
+                    </div>
+                </div>
+            </fieldset>
 
-             <div class="form-group">
-                <label>Is the property a luxury category? (A/1, A/8, A/9)</label>
-                <div class="radio-group">
-                     <label><input type="radio" name="cat_lusso" value="no" checked> No (0%)</label>
-                     <label><input type="radio" name="cat_lusso" value="yes"> Yes (+2%)</label>
-                 </div>
-             </div>
-
-
-            <button type="button" onclick="calcolaCanone()">Calculate Rent</button>
+            <p class="form-error" id="err-calc" role="alert" hidden></p>
+            <button type="button" id="btn-calc" class="btn btn-primary">Calculate Rent</button>
         </form>
 
-        <div id="risultati" style="display: none;">
-            <h2>Calculation Results</h2>
-            <p><strong>Selected Municipality:</strong> <span id="res-comune"></span></p>
-            <p><strong>Territorial Zone:</strong> <span id="res-zona"></span> (<span id="res-pop"></span>)</p>
-            <p><strong>Calculated Usable Area (sqm):</strong> <span id="res-sup-utile"></span></p>
-            <p><strong>Area Coefficient (based on floor area):</strong> <span id="res-coeff-area"></span></p>
-            <hr>
-            <p><strong>Building Type Score:</strong> <span id="res-punti-tipo"></span></p>
-            <p><strong>Construction Year Score:</strong> <span id="res-punti-anno"></span></p>
-            <p><strong>Number of Amenities Selected:</strong> <span id="res-num-accessori"></span></p>
-            <p><strong>Amenities Score:</strong> <span id="res-punti-accessori"></span></p>
-            <p><strong>TOTAL SCORE:</strong> <span id="res-punti-totali"></span></p>
-            <p><strong>Category (Attachment 2):</strong> <span id="res-categoria"></span></p>
-            <hr>
-             <p><strong>Base Rate (€/sqm) from Agreement (Table "ALL. 1"):</strong> Min: <span id="res-fascia-min"></span> €/sqm - Max: <span id="res-fascia-max"></span> €/sqm</p>
-            <p><strong>Estimated Base Monthly Rent:</strong> Min: <span id="res-canone-base-min"></span> € - Max: <span id="res-canone-base-max"></span> €</p>
-            <hr>
-            <p><strong>Short-Term Contract Adjustment (>10k pop.):</strong> <span id="res-adeg-trans"></span>%</p>
-            <p><strong>Standard Contract Duration Adjustment:</strong> <span id="res-adeg-durata"></span>%</p>
-            <p><strong>Furnishing Adjustment:</strong> <span id="res-adeg-arredo"></span>%</p>
-            <p><strong>Luxury Category Adjustment (A/1, A/8, A/9):</strong> <span id="res-adeg-lusso"></span>%</p>
-            <p><strong>Total Adjustment Multiplier:</strong> <span id="res-adeg-totale"></span></p>
-            <hr>
-            <p><strong>ESTIMATED FINAL AGREED MONTHLY RENT:</strong></p>
-            <p style="font-size: 1.2em; font-weight: bold; color: green;">
-                Min: <span id="res-canone-finale-min"></span> € - Max: <span id="res-canone-finale-max"></span> €
-            </p>
-            <p class="info">The actual rent should be agreed upon by the parties within this final range.</p>
-        </div>
+        <section id="risultati" class="results-section" aria-labelledby="res-title" tabindex="-1">
+            <div class="highlight-box" aria-live="polite">
+                <p id="res-title">Estimated final agreed monthly rent</p>
+                <span class="range"><span id="res-canone-finale-min"></span> € – <span id="res-canone-finale-max"></span> €</span>
+            </div>
+            <p class="sheet-note">The actual rent should be agreed upon by the parties within this final range.</p>
 
+            <h2>Calculation Results</h2>
+
+            <h3>Zone and area</h3>
+            <dl class="detail-list">
+                <div class="row"><dt>Selected Municipality</dt><dd><span id="res-comune"></span></dd></div>
+                <div class="row"><dt>Territorial Zone</dt><dd><span id="res-zona"></span> (<span id="res-pop"></span>)</dd></div>
+                <div class="row"><dt>Calculated Usable Area (sqm)</dt><dd><span id="res-sup-utile"></span></dd></div>
+                <div class="row"><dt>Area Coefficient (based on floor area)</dt><dd><span id="res-coeff-area"></span></dd></div>
+            </dl>
+
+            <h3>Score (Attachment 2)</h3>
+            <dl class="detail-list">
+                <div class="row"><dt>Building Type Score</dt><dd><span id="res-punti-tipo"></span></dd></div>
+                <div class="row"><dt>Construction Year Score</dt><dd><span id="res-punti-anno"></span></dd></div>
+                <div class="row"><dt>Number of Amenities Selected</dt><dd><span id="res-num-accessori"></span></dd></div>
+                <div class="row"><dt>Amenities Score</dt><dd><span id="res-punti-accessori"></span></dd></div>
+                <div class="row strong"><dt>Total Score</dt><dd><span id="res-punti-totali"></span></dd></div>
+                <div class="row strong"><dt>Category (Attachment 2)</dt><dd><span id="res-categoria"></span></dd></div>
+            </dl>
+
+            <h3>Rent range</h3>
+            <dl class="detail-list">
+                <div class="row"><dt>Base Rate (€/sqm) from Agreement (Table "ALL. 1")</dt><dd>Min: <span id="res-fascia-min"></span> €/sqm – Max: <span id="res-fascia-max"></span> €/sqm</dd></div>
+                <div class="row"><dt>Estimated Base Monthly Rent</dt><dd>Min: <span id="res-canone-base-min"></span> € – Max: <span id="res-canone-base-max"></span> €</dd></div>
+            </dl>
+
+            <h3>Adjustments</h3>
+            <dl class="detail-list">
+                <div class="row"><dt>Short-Term Contract Adjustment (&gt;10k pop.)</dt><dd><span id="res-adeg-trans"></span>%</dd></div>
+                <div class="row"><dt>Standard Contract Duration Adjustment</dt><dd><span id="res-adeg-durata"></span>%</dd></div>
+                <div class="row"><dt>Furnishing Adjustment</dt><dd><span id="res-adeg-arredo"></span>%</dd></div>
+                <div class="row"><dt>Luxury Category Adjustment (A/1, A/8, A/9)</dt><dd><span id="res-adeg-lusso"></span>%</dd></div>
+                <div class="row"><dt>Total Adjustment Multiplier</dt><dd><span id="res-adeg-totale"></span></dd></div>
+            </dl>
+        </section>
     </div>
 
     <script>
@@ -293,7 +353,7 @@
                 "<10k": { inferiore: { min: 2.5, max: 4.5 }, medio: { min: 3.5, max: 5.5 }, superiore: { min: 4.5, max: 7.0 } },
                 ">10k": { inferiore: { min: 2.5, max: 4.5 }, medio: { min: 3.5, max: 5.5 }, superiore: { min: 4.5, max: 7.0 } },
                  "THIENE_CENTRO": { inferiore: {min: 3.5, max: 5.5}, medio: {min: 4.5, max: 7.0}, superiore: {min: 5.0, max: 8.0}},
-                 "THIENE_PERIF": { inferiore: {min: 2.5, max: 4.5}, medio: {min: 3.5, max: 5.5}, superiore: {min: 4.5, max: 7.0}}
+                 "THIENE_PERIFERIA": { inferiore: {min: 2.5, max: 4.5}, medio: {min: 3.5, max: 5.5}, superiore: {min: 4.5, max: 7.0}}
             },
              ARANCIONE: {
                 "<10k": { inferiore: { min: 3.0, max: 5.5 }, medio: { min: 3.5, max: 7.0 }, superiore: { min: 4.0, max: 8.0 } },
@@ -309,6 +369,8 @@
 
         // --- SETUP ---
         window.onload = () => {
+            document.getElementById('btn-calc').addEventListener('click', calcolaCanone);
+            document.getElementById('sup_calpestabile').addEventListener('input', () => showError(''));
             const selectComune = document.getElementById('comune');
             comuniData.sort((a, b) => a.comune.localeCompare(b.comune));
             comuniData.forEach(item => {
@@ -410,23 +472,35 @@
             return 'inferiore';
         }
 
+        const errBox = document.getElementById('err-calc');
+        const resultsBox = () => document.getElementById('risultati');
+        function showError(msg, fieldId) {
+            errBox.textContent = msg;
+            errBox.hidden = !msg;
+            ['comune', 'sup_calpestabile'].forEach(id => document.getElementById(id).setAttribute('aria-invalid', (msg && id === fieldId) ? 'true' : 'false'));
+            if (msg) resultsBox().classList.remove('visible');
+            if (msg && fieldId) document.getElementById(fieldId).focus();
+        }
+        const n2 = (v) => v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
         function calcolaCanone() {
+            showError('');
             try {
                 const comuneNome = document.getElementById('comune').value;
                 if (!comuneNome) {
-                    alert("Please select a municipality.");
+                    showError("Please select a municipality.", 'comune');
                     return;
                 }
                 const sup_calpestabile = parseFloat(document.getElementById('sup_calpestabile').value) || 0;
                  if (sup_calpestabile <= 0) {
-                     alert("Please enter a valid floor area.");
+                     showError("Please enter a valid floor area.", 'sup_calpestabile');
                      return;
                  }
 
                  const tipo_contratto = document.getElementById('tipo_contratto').value;
                  const comuneInfo = comuniData.find(c => c.comune === comuneNome);
                  if (!comuneInfo) {
-                     alert("Municipality data not found.");
+                     showError("Municipality data not found.");
                      return;
                  }
                  const zona = comuneInfo.zona;
@@ -459,7 +533,7 @@
                       }
                  } catch (e) {
                      console.error(e);
-                     alert(`Error finding the rent band: ${e.message}`);
+                     showError(`Error finding the rent band: ${e.message}`);
                      return;
                  }
 
@@ -503,33 +577,56 @@
                  document.getElementById('res-comune').textContent = comuneNome + (isThiene ? ` (${thienePos})` : '');
                  document.getElementById('res-zona').textContent = zona;
                  document.getElementById('res-pop').textContent = comuneInfo.popCat === '>10k' ? '> 10,000 population' : '< 10,000 population';
-                 document.getElementById('res-sup-utile').textContent = superficieUtile.toFixed(2);
-                 document.getElementById('res-coeff-area').textContent = coeffArea.toFixed(2);
+                 document.getElementById('res-sup-utile').textContent = n2(superficieUtile);
+                 document.getElementById('res-coeff-area').textContent = n2(coeffArea);
                  document.getElementById('res-punti-tipo').textContent = `${punteggioInfo.dettagli.tipo} pts`;
                  document.getElementById('res-punti-anno').textContent = `${punteggioInfo.dettagli.anno} pts`;
                  document.getElementById('res-num-accessori').textContent = punteggioInfo.dettagli.numAccessori;
                  document.getElementById('res-punti-accessori').textContent = `${punteggioInfo.dettagli.accessori} pts`;
                  document.getElementById('res-punti-totali').textContent = `${puntiTotali} pts`;
                  document.getElementById('res-categoria').textContent = categoria.toUpperCase();
-                 document.getElementById('res-fascia-min').textContent = fasciaMinMq.toFixed(2);
-                 document.getElementById('res-fascia-max').textContent = fasciaMaxMq.toFixed(2);
-                 document.getElementById('res-canone-base-min').textContent = baseMinMensile.toFixed(2);
-                 document.getElementById('res-canone-base-max').textContent = baseMaxMensile.toFixed(2);
+                 document.getElementById('res-fascia-min').textContent = n2(fasciaMinMq);
+                 document.getElementById('res-fascia-max').textContent = n2(fasciaMaxMq);
+                 document.getElementById('res-canone-base-min').textContent = n2(baseMinMensile);
+                 document.getElementById('res-canone-base-max').textContent = n2(baseMaxMensile);
                  document.getElementById('res-adeg-trans').textContent = adegTrans.toFixed(0);
                  document.getElementById('res-adeg-durata').textContent = adegDurata.toFixed(0);
                  document.getElementById('res-adeg-arredo').textContent = adegArredo.toFixed(0);
                  document.getElementById('res-adeg-lusso').textContent = adegLusso.toFixed(0);
                  document.getElementById('res-adeg-totale').textContent = adjustmentFactor.toFixed(3);
-                 document.getElementById('res-canone-finale-min').textContent = finaleMinMensile.toFixed(2);
-                 document.getElementById('res-canone-finale-max').textContent = finaleMaxMensile.toFixed(2);
-                 document.getElementById('risultati').style.display = 'block';
+                 document.getElementById('res-canone-finale-min').textContent = n2(finaleMinMensile);
+                 document.getElementById('res-canone-finale-max').textContent = n2(finaleMaxMensile);
+                 const box = resultsBox();
+                 box.classList.remove('visible');
+                 void box.offsetWidth; // restart the reveal animation on recalculation
+                 box.classList.add('visible');
+                 box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                 box.focus({ preventScroll: true });
 
             } catch (error) {
                  console.error("Calculation error:", error);
-                 alert("An error occurred during calculation: " + error.message);
-                 document.getElementById('risultati').style.display = 'none';
+                 showError("An error occurred during calculation: " + error.message);
             }
         }
+
+        // --- Embedded height ---
+        // When the page lives in an iframe (giuliatobattistin.it), tell the host how tall the content is
+        // so the iframe can be resized and never needs an inner scrollbar.
+        (function () {
+            if (window.parent === window) return;
+            let last = 0;
+            const send = () => {
+                const height = Math.ceil(document.body.getBoundingClientRect().height);
+                if (height && height !== last) {
+                    last = height;
+                    window.parent.postMessage({ source: 'gb-calcolatore', type: 'height', height }, '*');
+                }
+            };
+            if ('ResizeObserver' in window) new ResizeObserver(send).observe(document.body);
+            window.addEventListener('load', send);
+            send();
+        })();
+    
     </script>
 
 </body>
